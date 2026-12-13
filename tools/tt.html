@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>されども 受け渡し</title>
+<body style="font:14px sans-serif;padding:12px">受け渡し中…
+<script>
+// されども：TikTok Studio へ自分のサイトの動画（v/*.mp4）だけを渡すページ。Sare・Claude Opus 5.5（2026-12-13）
+(async () => {
+  const f = new URLSearchParams(location.search).get('f') || '';
+  if (!/^v\/[A-Za-z0-9._-]+\.mp4$/.test(f)) { document.body.textContent = 'ファイル名が正しくありません'; return; }
+  if (!window.opener) { document.body.textContent = '開いた元のページがありません'; return; }
+  try {
+    const r = await fetch('/' + f, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob();
+    window.opener.postMessage({ kind: 'saredomo-file', name: f.split('/').pop(), blob: b }, 'https://www.tiktok.com');
+    document.body.textContent = '渡しました（' + b.size + ' バイト）';
+    setTimeout(() => window.close(), 1500);
+  } catch (e) { document.body.textContent = '読み込めませんでした：' + e; }
+})();
+</script>
